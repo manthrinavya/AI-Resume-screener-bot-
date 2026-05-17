@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Screener</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 420px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            color: #5a6cff;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #5a6cff, #7a5cff);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #5a6cff, #7a5cff);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #result {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>AI Resume <span class="highlight">Screener Bot</span></h1>
+    <p class="subtitle">Upload resume and paste job description to get AI-powered score</p>
+
+    <div class="card">
+        <form id="resumeForm">
+
+            <div class="section">
+                <div class="icon">📄</div>
+                <div>
+                    <strong>Upload Resume</strong><br>
+                    <small>PDF format only</small>
+                </div>
+            </div>
+
+            <input type="file" name="resume" required>
+
+            <hr style="margin:20px 0;">
+
+            <div class="section">
+                <div class="icon">💼</div>
+                <div>
+                    <strong>Job Description</strong><br>
+                    <small>Paste job description here</small>
+                </div>
+            </div>
+
+            <textarea name="job_description" rows="5" placeholder="Enter job description..." required></textarea>
+
+            <button type="submit">Check Score ✈️</button>
+        </form>
+
+        <div id="result"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById("resumeForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const resultDiv = document.getElementById("result");
+    const fileInput = document.querySelector('input[type="file"]');
+
+    if (!fileInput.files[0].name.endsWith(".pdf")) {
+        resultDiv.innerText = "Upload PDF only!";
+        return;
+    }
+
+    resultDiv.innerText = "⏳ Processing...";
+
+    try {
+        let formData = new FormData(this);
+
+        let response = await fetch("http://localhost:5000/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        let data = await response.json();
+
+        if (data.score > 80) {
+            resultDiv.innerText = `Excellent Match (${data.score}%)`;
+        } else if (data.score > 60) {
+            resultDiv.innerText = `Good Match (${data.score}%)`;
+        } else {
+            resultDiv.innerText = `Low Match (${data.score}%)`;
+        }
+
+    } catch {
+        resultDiv.innerText = "Error connecting to backend";
+    }
+});
+</script>
+
+</body>
+</html>
+       
